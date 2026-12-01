@@ -1,0 +1,26 @@
+{
+  "nerdfonts": true,
+  "tailwind": true,
+  "betterscroll": true,
+  "nativeExport": {
+    "target": "linux-x64",
+    "width": 1280,
+    "height": 800,
+    "startMaximized": false,
+    "rememberDimensions": true,
+    "borderless": false,
+    "dragAnywhere": false,
+    "resizable": "both",
+    "orientation": "auto",
+    "documentClassNames": {
+      "linux-x64": "",
+      "win-x64": "",
+      "android-arm64": ""
+    },
+    "theme": {
+      "linux-x64": "none",
+      "win-x64": "system",
+      "android-arm64": "system"
+    }
+  }
+}

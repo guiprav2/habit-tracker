@@ -1,0 +1,327 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title></title>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1"
+    />
+    <script>
+      // rootPrefix is the project's base URL, so the runtime loads from pages at any depth.
+      window.rootPrefix = /^\/(files|preview)\//.test(location.pathname)
+        ? location.pathname.split('/').slice(0, 4).join('/')
+        : '/';
+      for (let [src, module] of [
+        ['webfoundry/ifdesigner.js', true],
+        ['webfoundry/head.js', false],
+      ]) {
+        let s = document.createElement('script');
+        s.src = rootPrefix.replace(/\/$/, '') + '/' + src;
+        module ? (s.type = 'module') : (s.async = false);
+        document.head.append(s);
+      }
+    </script>
+  </head>
+  <body
+    class="flex flex-col [&amp;&gt;div:first-child]:flex-1 min-h-screen"
+    style="display: none"
+  >
+    <div wf-onattach="post('habits.init')">
+      <div class="bg-slate-100 font-sans">
+        <div
+          class="bg-gradient-to-r from-violet-600 via-fuchsia-500 to-orange-400 text-white shadow-xl flex items-center justify-between gap-4 px-5 py-6 sm:px-8 sm:py-8"
+        >
+          <div class="relative -top-3 lg:top-0">
+            <h1
+              class="font-extrabold tracking-tight drop-shadow text-3xl sm:text-4xl"
+            >
+              Habit Tracker
+            </h1>
+            <p class="text-sm text-white/80 mt-1 font-medium">
+              📅 {{state.habits.today}}
+            </p>
+          </div>
+          <div
+            class="rounded-full flex items-center justify-center shadow-lg bg-white/30 relative -top-4 lg:top-0 size-20 shrink-0 sm:size-28"
+            wf-class="{{state.habits.ringCls}}"
+          >
+            <div
+              class="rounded-full bg-white flex flex-col items-center justify-center text-slate-800 font-extrabold overflow-hidden text-ellipsis size-15 text-lg sm:size-22 sm:text-2xl"
+            >
+              {{state.habits.ringLabel}}
+            </div>
+          </div>
+        </div>
+        <div
+          class="max-w-3xl mx-auto pb-12 -mt-8 relative px-3 space-y-4 sm:px-5 sm:space-y-6"
+        >
+          <div class="bg-white rounded-3xl shadow-xl space-y-4 p-4 sm:p-6">
+            <div
+              class="text-xs font-bold text-slate-400 uppercase tracking-widest"
+            >
+              ✨ New habit
+            </div>
+            <textarea
+              class="w-full rounded-2xl border-2 border-slate-200 bg-slate-50 px-4 py-3 text-lg outline-none focus:border-violet-500 focus:bg-white resize-none h-14"
+              placeholder="e.g. Drink water 💧"
+              wf-onkeydown="event.key == 'Enter' &amp;&amp; (event.preventDefault(), post('habits.add'))"
+              value=""
+            >
+{{state.habits.name}}</textarea
+            >
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                value=""
+                wf-map="p of state.habits.palette"
+                class="size-11 rounded-2xl text-xl flex items-center justify-center border-2 border-transparent hover:scale-110 transition shadow-sm overflow-hidden text-ellipsis"
+                wf-class="{{p.cls}}"
+                wf-onclick="post('habits.pick', p.id)"
+              >
+                {{p.emoji}}
+              </button>
+            </div>
+            <button
+              value=""
+              class="w-full rounded-2xl bg-gradient-to-r from-violet-600 to-fuchsia-500 text-white font-bold text-lg py-3 shadow-lg hover:shadow-xl hover:brightness-110 active:scale-95 transition"
+              wf-onclick="post('habits.add')"
+            >
+              ＋ Add habit
+            </button>
+          </div>
+          <div class="bg-white rounded-3xl shadow-xl overflow-hidden">
+            <div
+              class="pt-5 pb-2 flex items-center justify-between px-4 sm:px-6 flex-wrap gap-3"
+            >
+              <div>
+                <div
+                  class="text-xs font-bold text-slate-400 uppercase tracking-widest whitespace-nowrap"
+                >
+                  🔥 Your habits
+                </div>
+                <div class="text-xs font-semibold text-slate-400 mt-1">
+                  tap a day to toggle
+                </div>
+              </div>
+              <div class="flex items-center gap-2 ml-auto">
+                <button
+                  class="size-9 rounded-xl bg-slate-100 text-slate-500 font-bold hover:bg-violet-100 hover:text-violet-600 active:scale-90 transition disabled:opacity-30 disabled:pointer-events-none"
+                  wf-disabled="!state.habits.canPrev"
+                  wf-onclick="post('habits.prevWeek')"
+                  value=""
+                >
+                  ◀
+                </button>
+                <div class="text-center min-w-28">
+                  <div class="text-sm font-extrabold text-slate-700">
+                    {{state.habits.weekTitle}}
+                  </div>
+                  <div class="text-[11px] font-semibold text-slate-400">
+                    {{state.habits.weekRange}}
+                  </div>
+                </div>
+                <button
+                  class="size-9 rounded-xl bg-slate-100 text-slate-500 font-bold hover:bg-violet-100 hover:text-violet-600 active:scale-90 transition disabled:opacity-30 disabled:pointer-events-none"
+                  wf-disabled="!state.habits.canNext"
+                  wf-onclick="post('habits.nextWeek')"
+                  value=""
+                >
+                  ▶
+                </button>
+              </div>
+            </div>
+            <div
+              class="py-10 text-center text-slate-400 px-4 sm:px-6"
+              wf-if="state.habits.list.length == 0"
+            >
+              No habits yet — add your first one above ✨
+            </div>
+            <div
+              wf-map="h of state.habits.list"
+              class="flex items-center py-4 border-t border-slate-100 hover:bg-slate-50 transition flex-wrap gap-x-3 gap-y-3 px-4 sm:flex-nowrap sm:gap-x-4 sm:px-6"
+            >
+              <div
+                class="size-12 shrink-0 rounded-2xl flex items-center justify-center text-2xl shadow-inner overflow-hidden text-ellipsis"
+                wf-class="{{h.badge}}"
+              >
+                {{h.emoji}}
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="font-bold text-slate-800 truncate text-lg">
+                  {{h.name}}
+                </div>
+                <div class="text-sm font-semibold text-orange-500">
+                  🔥 {{h.streak}}
+                </div>
+              </div>
+              <div
+                class="gap-1.5 order-last w-full grid grid-cols-7 p-0.5 sm:order-none sm:w-auto sm:flex"
+              >
+                <button
+                  value=""
+                  wf-map="d of h.days"
+                  class="rounded-xl border-2 text-[10px] font-bold flex items-center justify-center transition hover:scale-110 active:scale-90 h-9 w-full sm:size-9"
+                  wf-class="{{d.cls}}"
+                  wf-onclick="post('habits.toggle', h.id, d.date)"
+                  wf-disabled="d.future"
+                >
+                  {{d.label}}
+                </button>
+              </div>
+              <button
+                value=""
+                class="size-10 rounded-xl text-lg text-slate-300 hover:bg-rose-50 hover:text-rose-500 transition"
+                wf-onclick="post('habits.remove', h.id)"
+              >
+                🗑
+              </button>
+            </div>
+          </div>
+          <div class="bg-white rounded-3xl shadow-xl space-y-4 p-4 sm:p-6">
+            <div
+              class="flex items-center justify-between flex-wrap gap-x-3 gap-y-1"
+            >
+              <div
+                class="text-xs font-bold text-slate-400 uppercase tracking-widest whitespace-nowrap"
+              >
+                📊 Weekly summary
+              </div>
+              <div class="text-xs font-semibold text-slate-400">
+                % done per day · {{state.habits.weekRange}}
+              </div>
+            </div>
+            <div class="flex items-end h-44 gap-1.5 sm:gap-3">
+              <div
+                wf-map="w of state.habits.week"
+                class="flex-1 h-full flex flex-col items-center justify-end gap-1"
+              >
+                <div class="text-xs font-bold text-slate-500">{{w.pct}}</div>
+                <div class="w-full flex items-end flex-1">
+                  <div
+                    class="w-full rounded-t-xl transition-all"
+                    wf-class="{{w.cls}}"
+                  ></div>
+                </div>
+                <div class="text-xs font-bold text-slate-400 uppercase">
+                  {{w.label}}
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="bg-white rounded-3xl shadow-xl space-y-5 p-4 sm:p-6">
+            <div
+              class="flex items-center justify-between flex-wrap gap-x-3 gap-y-1"
+            >
+              <div
+                class="text-xs font-bold text-slate-400 uppercase tracking-widest whitespace-nowrap"
+              >
+                🏆 Overall progress
+              </div>
+              <div class="text-xs font-semibold text-slate-400">
+                since {{state.habits.overall.since}}
+              </div>
+            </div>
+            <div class="flex items-center gap-4 sm:gap-6">
+              <div
+                class="shrink-0 rounded-full flex items-center justify-center shadow-inner bg-slate-200 size-24 sm:size-28"
+                wf-class="{{state.habits.overall.ringCls}}"
+              >
+                <div
+                  class="rounded-full bg-white flex flex-col items-center justify-center overflow-hidden text-ellipsis size-19 sm:size-22"
+                >
+                  <div class="text-3xl font-extrabold text-slate-800">
+                    {{state.habits.overall.score}}
+                  </div>
+                  <div
+                    class="text-[10px] font-bold text-slate-400 uppercase tracking-wider"
+                  >
+                    score
+                  </div>
+                </div>
+              </div>
+              <div class="flex-1 min-w-0 space-y-1">
+                <div class="text-xl font-extrabold text-slate-800">
+                  {{state.habits.overall.headline}}
+                </div>
+                <div
+                  class="text-sm font-bold"
+                  wf-class="{{state.habits.overall.deltaCls}}"
+                >
+                  {{state.habits.overall.delta}}
+                </div>
+                <div class="text-xs text-slate-400 leading-relaxed">
+                  Recent weeks weigh more, and every check-in counts extra when
+                  you are just starting out, so small steps show up right away.
+                </div>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 sm:gap-3">
+              <div class="rounded-2xl bg-violet-50 p-3 text-center">
+                <div
+                  class="text-2xl font-extrabold text-violet-600 overflow-hidden text-ellipsis"
+                >
+                  {{state.habits.overall.checkins}}
+                </div>
+                <div
+                  class="font-bold text-violet-400 uppercase text-[10px] tracking-wide sm:text-[11px] sm:tracking-wider"
+                >
+                  check-ins
+                </div>
+              </div>
+              <div class="rounded-2xl bg-orange-50 p-3 text-center">
+                <div
+                  class="text-2xl font-extrabold text-orange-500 overflow-hidden text-ellipsis"
+                >
+                  {{state.habits.overall.weeks}}
+                </div>
+                <div
+                  class="font-bold text-orange-400 uppercase text-[10px] tracking-wide sm:text-[11px] sm:tracking-wider"
+                >
+                  weeks
+                </div>
+              </div>
+              <div class="rounded-2xl bg-emerald-50 p-3 text-center">
+                <div
+                  class="text-2xl font-extrabold text-emerald-600 overflow-hidden text-ellipsis"
+                >
+                  {{state.habits.overall.best}}%
+                </div>
+                <div
+                  class="font-bold text-emerald-400 uppercase text-[10px] tracking-wide sm:text-[11px] sm:tracking-wider"
+                >
+                  best week
+                </div>
+              </div>
+            </div>
+            <div class="space-y-2">
+              <div class="text-xs font-semibold text-slate-400">
+                Weekly score · tap a week to view it
+              </div>
+              <div class="flex items-end gap-2 h-40">
+                <button
+                  wf-map="t of state.habits.trend"
+                  class="flex-1 h-full flex flex-col items-center justify-end gap-1 group"
+                  wf-onclick="post('habits.goto', t.key)"
+                  value=""
+                >
+                  <div class="text-[10px] font-bold text-slate-500">
+                    {{t.pct}}
+                  </div>
+                  <div class="w-full flex items-end flex-1">
+                    <div
+                      class="w-full rounded-t-lg transition-all group-hover:brightness-110"
+                      wf-class="{{t.cls}}"
+                    ></div>
+                  </div>
+                  <div class="text-[10px] font-bold text-slate-400">
+                    {{t.label}}
+                  </div>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
